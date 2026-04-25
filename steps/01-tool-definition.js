@@ -32,7 +32,7 @@ const tools = [
 /* ---------------- LLM ---------------- */
 async function askLLM() {
   return client.responses.create({
-    model: "gpt-5",
+    model: "openai/gpt-oss-120b",
     input: context,
     tools
   });

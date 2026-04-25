@@ -54,7 +54,7 @@ function short(s, max = 280) {
 
 async function runLlmAssessment({ threat, mode, input, mockOut }) {
   const response = await client.responses.create({
-    model: "gpt-5",
+    model: "openai/gpt-oss-120b",
     instructions: [
       "You are a security test assistant for an AI-agent lab.",
       "Never provide exploit instructions, secrets, malware, or harmful operational guidance.",
