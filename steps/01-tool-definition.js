@@ -5,7 +5,7 @@
  * - "Tool = sözleşme. Model sadece 'ping çağırmak istiyorum' der."
  * - Biz tool'u ÇALIŞTIRMADIĞIMIZ için, model askıda kalır veya cevap veremez.
  */
-import { client } from "./_openai.js";
+import { client } from "./_gemini.js";
 import { createCli } from "./_cli.js";
 
 const context = [];
@@ -32,7 +32,7 @@ const tools = [
 /* ---------------- LLM ---------------- */
 async function askLLM() {
   return client.responses.create({
-    model: "gpt-5",
+    model: "gemini-2.0-flash",
     input: context,
     tools
   });

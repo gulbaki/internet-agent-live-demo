@@ -10,7 +10,7 @@
  * - "Agent = Goal + Tools + Loop"
  * - "Loop'u güvenli hale getiren şey guardrail'ler"
  */
-import { client } from "../steps/_openai.js";
+import { client } from "../steps/_gemini.js";
 import { createCli } from "../steps/_cli.js";
 import { ping, dnsLookup, httpGet } from "../steps/_tools.js";
 
@@ -56,7 +56,7 @@ const MAX_TOOL_OUTPUT_CHARS = 1600;
 
 async function askLLM() {
   return client.responses.create({
-    model: "gpt-5",
+    model: "gemini-2.0-flash",
     input: context,
     tools,
     instructions: [

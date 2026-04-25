@@ -1,4 +1,4 @@
-import { client } from "./_openai.js";
+import { client } from "./_gemini.js";
 import { createCli } from "./_cli.js";
 import { ping } from "./_tools.js";
 
@@ -20,7 +20,7 @@ const MAX_TOOL_OUTPUT_CHARS = 1200;
 
 async function askLLM({ input, previous_response_id }) {
   return client.responses.create({
-    model: "gpt-5",
+    model: "gemini-2.0-flash",
     previous_response_id,
     input,
     tools,

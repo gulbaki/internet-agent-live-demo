@@ -4,15 +4,38 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "smoke": "node scripts/smoke-all.mjs",
     "s0": "node steps/00-llm-only.js",
     "s1": "node steps/01-tool-definition.js",
     "s2": "node steps/02-tool-exec-loop.js",
     "s3": "node steps/03-guardrails.js",
     "s4": "node steps/04-multi-tools.js",
+    "s5": "node steps/06-structured-outputs.js",
+    "s6": "node steps/07-parallel-tool-calls.js",
+    "s7": "node steps/08-conversation-state.js",
+    "s8": "node steps/09-built-in-tools.js",
+    "s9": "node steps/10-background-mode.js",
+    "s10": "node steps/11-agent-safety.js",
+    "s11": "node steps/tracing-observability.js",
+    "s12": "node steps/12-evals-regression.js",
+    "s13": "node steps/13-budget-guardrails.js",
+    "s14": "node steps/14-tracing-observability.js",
+    "sec1": "node steps/sec01-prompt-injection.js",
+    "sec2": "node steps/sec02-tool-privilege.js",
+    "sec3": "node steps/sec03-data-exfiltration.js",
+    "sec4": "node steps/sec04-memory-poisoning.js",
+    "sec5": "node steps/sec05-goal-hijacking.js",
+    "sec6": "node steps/sec06-human-approval.js",
+    "sec7": "node steps/sec07-multi-agent-boundary.js",
+    "sec8": "node steps/sec08-console-config-guard.js",
+    "sec9": "node steps/sec09-denial-of-wallet.js",
+    "sec10": "node steps/sec10-sensitive-data-guard.js",
+    "sec11": "node steps/sec11-supply-chain-guard.js",
+    "sec12": "node steps/sec12-output-validation.js",
+    "learn": "node steps/05-learning-mode.js",
     "final": "node final/agent.js"
   },
   "dependencies": {
-    "dotenv": "^17.3.1",
-    "openai": "^4.0.0"
+    "dotenv": "^17.3.1"
   }
 }

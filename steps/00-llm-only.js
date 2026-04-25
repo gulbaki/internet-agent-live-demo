@@ -1,3 +1,4 @@
+
 /**
  * STEP 0 — LLM var ama "dış dünya" yok.
  *
@@ -5,14 +6,14 @@
  * - "Model konuşuyor ama kanıt üretemiyor. İnternete dokunamaz."
  * - Burada tool YOK. Sadece cevap üretir.
  */
-import { client } from "./_openai.js";
+import { client } from "./_gemini.js";
 import { createCli } from "./_cli.js";
 
 const context = [];
 
 async function askLLM() {
   return client.responses.create({
-    model: "gpt-5",
+    model: "gemini-2.0-flash",
     input: context
   });
 }

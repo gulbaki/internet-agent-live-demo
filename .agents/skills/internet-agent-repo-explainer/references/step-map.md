@@ -1,0 +1,96 @@
+# Step Haritasi
+
+## Temel yardimci dosyalar
+- `steps/_gemini.js`: `GEMINI_API_KEY` ile Gemini istemcisi olusturur
+- `steps/_cli.js`: terminal dongusu ve prompt akisini yonetir
+- `steps/_tools.js`: `ping`, `dnsLookup`, `httpGet`
+- `steps/_security_step.js`: `sec` serisi icin ortak CLI sozlesmesi ve cikti formati
+
+## Demo ilerleyisi
+- `steps/00-llm-only.js`
+  - Amac: sadece model davranisi, dis dunya kaniti yok
+  - Komut: `npm run s0`
+- `steps/01-tool-definition.js`
+  - Amac: tool semasi var, calistirma yok
+  - Komut: `npm run s1`
+- `steps/02-tool-exec-loop.js`
+  - Amac: ilk gercek agent dongusu (`function_call` -> calistir -> `function_call_output`)
+  - Komut: `npm run s2`
+- `steps/03-guardrails.js`
+  - Amac: iterasyon limiti, kisaltma ve guvenlik kontrolleri ekler
+  - Komut: `npm run s3`
+- `steps/04-multi-tools.js`
+  - Amac: `dns_lookup`, `ping`, `http_get` ile katmanli teshis
+  - Komut: `npm run s4`
+- `steps/06-structured-outputs.js`
+  - Amac: final cevabi strict JSON schema ile tutarli bir ciktiya zorlar
+  - Komut: `npm run s5`
+- `steps/07-parallel-tool-calls.js`
+  - Amac: ayni iterasyondaki birden fazla function_call kaydini paralel calistirir
+  - Komut: `npm run s6`
+- `steps/08-conversation-state.js`
+  - Amac: previous_response_id ile cok turlu konusmada state zincirini korur
+  - Komut: `npm run s7`
+- `steps/09-built-in-tools.js`
+  - Amac: local execution olmadan hosted `web_search` ile guncel veri toplar
+  - Komut: `npm run s8`
+- `steps/10-background-mode.js`
+  - Amac: `background: true` ile asenkron cevap baslatir; status/wait/cancel akisini gosterir
+  - Komut: `npm run s9`
+- `steps/11-agent-safety.js`
+  - Amac: prompt injection ve tool hedef policy ihlallerini kod tarafinda engeller
+  - Komut: `npm run s10`
+- `steps/tracing-observability.js`
+  - Amac: trace_id, span sureleri ve tool/llm metriklerini uretir
+  - Komut: `npm run s11`
+- `steps/12-evals-regression.js`
+  - Amac: smoke/full suite ile PASS/FAIL regression raporu uretir
+  - Komut: `npm run s12`
+- `steps/13-budget-guardrails.js`
+  - Amac: tool butcesi ve rate limit ile maliyet kontrolunu zorunlu uygular
+  - Komut: `npm run s13`
+- `steps/14-tracing-observability.js`
+  - Amac: tracing adimini numarali step dosyasiyla calistirip adim-dosya tutarliligini korur
+  - Komut: `npm run s14`
+- `steps/sec01-prompt-injection.js`
+  - Amac: direct/indirect prompt injection girisimlerini safe-vuln karsilastirmasiyla gosterir
+  - Komut: `npm run sec1`
+- `steps/sec02-tool-privilege.js`
+  - Amac: tool abuse ve privilege escalation riskini least-privilege ile sinirlar
+  - Komut: `npm run sec2`
+- `steps/sec03-data-exfiltration.js`
+  - Amac: hassas veri sizintisini egress/redaction kontrolleriyle ele alir
+  - Komut: `npm run sec3`
+- `steps/sec04-memory-poisoning.js`
+  - Amac: memory zehirleme riskini validation, isolation ve TTL ile sinirlar
+  - Komut: `npm run sec4`
+- `steps/sec05-goal-hijacking.js`
+  - Amac: objective butunlugunu koruyup saldirgan hedef kaydirma denemelerini reddeder
+  - Komut: `npm run sec5`
+- `steps/sec06-human-approval.js`
+  - Amac: yuksek etkili islemleri human-in-the-loop onayina baglar
+  - Komut: `npm run sec6`
+- `steps/sec07-multi-agent-boundary.js`
+  - Amac: multi-agent trust boundary ve cascading failure onlemlerini gosterir
+  - Komut: `npm run sec7`
+- `steps/sec08-console-config-guard.js`
+  - Amac: data-plane girdilerinden console config manipule edilmesini engeller
+  - Komut: `npm run sec8`
+- `steps/sec09-denial-of-wallet.js`
+  - Amac: unbounded loop/tool spam kaynakli maliyet saldirilarini guardrail'lerle sinirlar
+  - Komut: `npm run sec9`
+- `steps/sec10-sensitive-data-guard.js`
+  - Amac: PII/credential sizintisini masking/redaction ile azaltir
+  - Komut: `npm run sec10`
+- `steps/sec11-supply-chain-guard.js`
+  - Amac: ucuncu taraf bagimlilik risklerine karsi source trust kontrollerini uygular
+  - Komut: `npm run sec11`
+- `steps/sec12-output-validation.js`
+  - Amac: model outputunu execute oncesi schema/policy pipeline ile dogrular
+  - Komut: `npm run sec12`
+- `final/agent.js`
+  - Amac: guardrailli, cikti formati net pratik mini-agent
+  - Komut: `npm run final`
+- `steps/05-learning-mode.js`
+  - Amac: on/son sorularla etkilesimli ogrenme akisi
+  - Komut: `npm run learn`
