@@ -13,7 +13,7 @@ const context = [];
 
 async function askLLM() {
   return client.responses.create({
-    model: "openai/gpt-oss-120b",
+    model: "gpt-5",
     input: context
   });
 }

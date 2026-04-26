@@ -52,7 +52,7 @@ function collectSources(response) {
 
 async function askLLM(userText) {
   return client.responses.create({
-    model: "openai/gpt-oss-120b",
+    model: "gpt-5",
     input: userText,
     tools,
     tool_choice: "auto",

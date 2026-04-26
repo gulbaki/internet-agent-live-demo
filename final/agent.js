@@ -56,7 +56,7 @@ const MAX_TOOL_OUTPUT_CHARS = 1600;
 
 async function askLLM() {
   return client.responses.create({
-    model: "openai/gpt-oss-120b",
+    model: "gpt-5",
     input: context,
     tools,
     instructions: [

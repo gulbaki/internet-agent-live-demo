@@ -20,7 +20,7 @@ const MAX_TOOL_OUTPUT_CHARS = 1200;
 
 async function askLLM({ input, previous_response_id }) {
   return client.responses.create({
-    model: "openai/gpt-oss-120b",
+    model: "gpt-5",
     previous_response_id,
     input,
     tools,
@@ -42,10 +42,8 @@ async function processUser(userText) {
 
   for (let iter = 1; iter <= MAX_ITERS; iter++) {
     const calls = (response.output ?? []).filter(x => x.type === "function_call");
-
     // Tool çağrısı yoksa bitir
     if (calls.length === 0) return response.output_text ?? "";
-
     // Bu response içindeki TÜM tool call outputlarını üret
     const outputs = [];
     for (const call of calls) {
@@ -54,10 +52,8 @@ async function processUser(userText) {
       if (call.name === "ping") {
         const host = args.host;
         console.log("tool call: ping", host);
-
         const result = await ping(host, { count: 1, timeoutMs: 6000 });
         const safe = String(result).slice(0, MAX_TOOL_OUTPUT_CHARS);
-
         outputs.push({
           type: "function_call_output",
           call_id: call.call_id,

@@ -26,13 +26,25 @@ const tools = [
       },
       required: ["host"]
     }
+  }, 
+    {
+    type: "function",
+    name: "weather",
+    description: "Get weather information for a specific city.",
+    parameters: {
+      type: "object",
+      properties: {
+        city: { type: "string", description: "city name" }
+      },
+      required: ["city"]
+    }
   }
 ];
 
 /* ---------------- LLM ---------------- */
 async function askLLM() {
   return client.responses.create({
-    model: "openai/gpt-oss-120b",
+    model: "gpt-5",
     input: context,
     tools
   });

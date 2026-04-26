@@ -90,7 +90,7 @@ function parseCmdArg(text) {
 
 async function startBackgroundJob(prompt) {
   const created = await client.responses.create({
-    model: "openai/gpt-oss-120b",
+    model: "gpt-5",
     input: prompt,
     tools,
     tool_choice: "auto",
