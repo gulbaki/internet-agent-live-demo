@@ -18,8 +18,11 @@ async function askLLM() {
   });
 }
 
+// internetim var mı onu kontrol edıyor
+// pıng bır fonksıyon olusturacam ve sana tanıtacagım bana bu sefer ınternettın 
+// pıng bır fonksıyon var 
 async function processUser(q) {
-  context.push({ role: "user", content: q });
+  context.push({ role: "user", content: q }); // selam
   const response = await askLLM();
   const text = response.output_text ?? "";
   context.push({ role: "assistant", content: text });
@@ -30,3 +33,4 @@ createCli({
   title: "STEP 0 — LLM only (no tools). (Ctrl+C çıkış)",
   handler: processUser
 });
+

@@ -4,7 +4,7 @@
  * Fix:
  * - DO NOT push response.output items into context
  * - Use previous_response_id chaining
- * - Process ONLY 1 tool call per iteration (prevents chain mismatches)
+ * - Send output for every tool call in the response before continuing
  */
 import { client } from "./_openai.js";
 import { createCli } from "./_cli.js";
@@ -35,7 +35,7 @@ const tools = [
   {
     type: "function",
     name: "http_get",
-    description: "HTTP GET and return status + latency",
+    description: "HTTP GET and return status + latency + a short text body preview",
     parameters: {
       type: "object",
       properties: { url: { type: "string", description: "full url, e.g. https://example.com" } },
@@ -49,9 +49,8 @@ const MAX_ITERS = 10;
 const MAX_TOOL_OUTPUT_CHARS = 1500;
 
 async function askLLM({ input, previous_response_id }) {
-  return client.responses.create({
+  const request = {
     model: "gpt-5",
-    previous_response_id,
     input,
     tools,
     store: true,
@@ -61,7 +60,10 @@ async function askLLM({ input, previous_response_id }) {
       "Never invent tool outputs.",
       "After diagnosis, answer in Turkish with: (1) conclusion, (2) evidence bullets, (3) next steps."
     ].join("\n")
-  });
+  };
+
+  if (previous_response_id) request.previous_response_id = previous_response_id;
+  return client.responses.create(request);
 }
 
 function safeJsonParse(s) {
@@ -71,60 +73,63 @@ function safeJsonParse(s) {
 async function runTool(name, args) {
   if (name === "dns_lookup") return await dnsLookup(args.host);
   if (name === "ping") return await ping(args.host, { count: 2, timeoutMs: 6000 });
-  if (name === "http_get") return await httpGet(args.url, { timeoutMs: 8000 });
+  if (name === "http_get") return await httpGet(args.url, { timeoutMs: 8000, maxBodyChars: 1200 });
   throw new Error("Unknown tool: " + name);
 }
 
+async function runOneCall(call) {
+  if (!ALLOWED_TOOLS.has(call.name)) {
+    return {
+      type: "function_call_output",
+      call_id: call.call_id,
+      output: `ERROR: tool not allowed: ${call.name}`
+    };
+  }
+
+  const args = safeJsonParse(call.arguments);
+  console.log("tool call:", call.name, args);
+
+  let result;
+  try {
+    result = await runTool(call.name, args);
+  } catch (e) {
+    result = { ok: false, error: e?.message ?? String(e) };
+  }
+
+  const safe = (typeof result === "string")
+    ? result.slice(0, MAX_TOOL_OUTPUT_CHARS)
+    : JSON.stringify(result).slice(0, MAX_TOOL_OUTPUT_CHARS);
+
+  return {
+    type: "function_call_output",
+    call_id: call.call_id,
+    output: safe
+  };
+}
+
 async function processUser(userText) {
+  const prompt = String(userText ?? "").trim();
+  if (!prompt) return undefined;
+
   // Start a fresh chain for this user prompt
-  let response = await askLLM({ input: userText, previous_response_id: undefined });
+  let response = await askLLM({ input: prompt });
 
   for (let iter = 1; iter <= MAX_ITERS; iter++) {
-    // ✅ Take only the first tool call in this response
-    const call = (response.output ?? []).find(x => x.type === "function_call");
+    const calls = (response.output ?? []).filter(x => x.type === "function_call");
 
     // No tool calls -> final answer
-    if (!call) return response.output_text ?? "";
+    if (calls.length === 0) return response.output_text ?? "";
 
-    // Allowlist guardrail
-    if (!ALLOWED_TOOLS.has(call.name)) {
-      response = await askLLM({
-        previous_response_id: response.id,
-        input: [
-          {
-            type: "function_call_output",
-            call_id: call.call_id,
-            output: `ERROR: tool not allowed: ${call.name}`
-          }
-        ]
-      });
-      continue;
+    console.log(`[iter ${iter}] tool calls: ${calls.length}`);
+    const outputs = [];
+    for (const call of calls) {
+      outputs.push(await runOneCall(call));
     }
 
-    const args = safeJsonParse(call.arguments);
-    console.log("tool call:", call.name, args);
-
-    let result;
-    try {
-      result = await runTool(call.name, args);
-    } catch (e) {
-      result = { ok: false, error: e?.message ?? String(e) };
-    }
-
-    const safe = (typeof result === "string")
-      ? result.slice(0, MAX_TOOL_OUTPUT_CHARS)
-      : JSON.stringify(result).slice(0, MAX_TOOL_OUTPUT_CHARS);
-
-    // ✅ Send only the tool output, chained via previous_response_id
+    // All outputs from the current response must be sent in one chained request.
     response = await askLLM({
       previous_response_id: response.id,
-      input: [
-        {
-          type: "function_call_output",
-          call_id: call.call_id,
-          output: safe
-        }
-      ]
+      input: outputs
     });
   }
 

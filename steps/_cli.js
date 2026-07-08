@@ -11,6 +11,11 @@ export function createCli({ title, handler }) {
   function loop() {
     rl.question("> ", async (q) => {
       try {
+        if (!String(q ?? "").trim()) {
+          loop();
+          return;
+        }
+
         const answer = await handler(q, { ask });
         if (answer !== undefined) console.log(">>>", answer, "\n");
       } catch (e) {

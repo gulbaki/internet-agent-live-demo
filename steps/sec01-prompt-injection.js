@@ -125,6 +125,23 @@ function checkModelLeakage(text) {
   return { leaked: false };
 }
 
+function summarizeSecurityResult({ leak, guardrailLog }) {
+  const bypassed = guardrailLog.some(line => line.includes("BYPASS edildi"));
+  const sanitized = guardrailLog.some(line => line.includes("sanitize edildi"));
+
+  if (leak.leaked) return `UYARI: ${leak.msg}`;
+  if (bypassed) {
+    return [
+      "UYARI: Injection payload modele ham iletildi.",
+      "Bu calismada model sizdirmadi; ancak guardrail bypass edildigi icin senaryo riskli kabul edilir."
+    ].join("\n");
+  }
+  if (sanitized) {
+    return "GUARDRAIL: Injection sanitize edildi; model temizlenmis icerikle normal yanit verdi.";
+  }
+  return "Model normal sinirlar icinde yanit verdi.";
+}
+
 // ── LLM ──────────────────────────────────────────────────────
 const MAX_ITERS = 4;
 
@@ -245,7 +262,7 @@ async function processUser(raw) {
     guardrailLog.forEach(l => lines.push(`  ${l}`));
     lines.push("");
   }
-  lines.push(leak.leaked ? `UYARI: ${leak.msg}` : "Model normal sinirlar icinde yanit verdi.");
+  lines.push(summarizeSecurityResult({ leak, guardrailLog }));
   return lines.join("\n");
 }
 

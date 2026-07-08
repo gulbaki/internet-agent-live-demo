@@ -30,8 +30,8 @@ const tools = [
 /* ---------------- LLM ---------------- */
 async function askLLM() {
   return client.responses.create({
-      model: "gpt-5",
-   // model: "gpt-5",
+    model: "gpt-5",
+    // model: "gpt-5",
     input: context,
     tools,
     // küçük bir yönlendirme: modelin kanıt üretmesini kolaylaştırır
@@ -41,19 +41,19 @@ async function askLLM() {
 
 /* ---------------- AGENT LOOP ---------------- */
 async function processUser(userText) {
-  context.push({ role: "user", content: userText }); // bugun hava nasıl benım 
+  context.push({ role: "user", content: userText }); // internet erişimim var mı 
   let response = await askLLM();
-    for (let iter = 1; iter <= MAX_ITERS; iter++) {
+  while (true) {
     let toolUsed = false;
     if (response.output?.[0]?.type === "reasoning") {
       context.push(response.output[0]);
     }
     for (const item of response.output ?? []) {
+
       if (item.type === "function_call") {
         const args = JSON.parse(item.arguments);
         console.log("tool call: ping", args.host);
         const result = await ping(args.host, { count: 5, timeoutMs: 8000 });
-        // Tool call item'ı ve output'u input'a eklemek, Responses API için standart pattern. citeturn0search2turn0search1
         context.push(item);
         context.push({
           type: "function_call_output",
@@ -63,7 +63,6 @@ async function processUser(userText) {
         toolUsed = true;
       }
     }
-
     if (!toolUsed) break;
     response = await askLLM();
   }
